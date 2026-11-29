@@ -9,13 +9,10 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-
-      - name: Find Android project
-        run: |
-          find . -name settings.gradle.kts -o -name settings.gradle
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
@@ -23,21 +20,23 @@ jobs:
           distribution: temurin
           java-version: 17
 
+      - name: Extract SONIQ project
+        run: |
+          unzip SONIQ_Android_Project.zip -d soniq_source
+          ls -la soniq_source
+
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.9
 
       - name: Build APK
-        run: |
-          PROJECT_DIR=$(dirname "$(find . -name settings.gradle.kts -o -name settings.gradle | head -n 1)")
-          echo "Project directory: $PROJECT_DIR"
-          cd "$PROJECT_DIR"
-          gradle :app:assembleDebug
+        working-directory: soniq_source
+        run: gradle :app:assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: SONIQ-APK
-          path: "**/app/build/outputs/apk/debug/app-debug.apk"
+          path: soniq_source/app/build/outputs/apk/debug/app-debug.apk
           
